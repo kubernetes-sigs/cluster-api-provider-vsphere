@@ -130,6 +130,7 @@ const (
 )
 
 // VirtualMachineCloneSpec is information used to clone a virtual machine.
+// +kubebuilder:validation:XValidation:rule="!(has(self.datastore) && has(self.datastoreCluster))",message="datastore and datastoreCluster cannot both be set"
 type VirtualMachineCloneSpec struct {
 	// template is the name, inventory path, managed object reference or the managed
 	// object ID of the template used to clone the virtual machine.
@@ -194,6 +195,14 @@ type VirtualMachineCloneSpec struct {
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=2048
 	Datastore string `json:"datastore,omitempty"`
+
+	// datastoreCluster is the name, inventory path, managed object reference or the managed
+	// object ID of the datastore cluster (StoragePod) in which the virtual machine is created/located
+	// using Storage DRS.
+	// +optional
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=2048
+	DatastoreCluster string `json:"datastoreCluster,omitempty"`
 
 	// storagePolicyName of the storage policy to use with this
 	// Virtual Machine

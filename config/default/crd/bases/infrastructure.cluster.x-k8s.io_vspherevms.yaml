@@ -178,6 +178,12 @@ spec:
                   Datastore is the name, inventory path, managed object reference or the managed
                   object ID of the datastore in which the virtual machine is created/located.
                 type: string
+              datastoreCluster:
+                description: |-
+                  DatastoreCluster is the name, inventory path, managed object reference or the managed
+                  object ID of the datastore cluster (StoragePod) in which the virtual machine is created/located
+                  using Storage DRS.
+                type: string
               diskGiB:
                 description: |-
                   DiskGiB is the size of a virtual machine's disk, in GiB.
@@ -726,6 +732,9 @@ spec:
             - network
             - template
             type: object
+            x-kubernetes-validations:
+            - message: datastore and datastoreCluster cannot both be set
+              rule: '!(has(self.datastore) && has(self.datastoreCluster))'
           status:
             description: VSphereVMStatus defines the observed state of VSphereVM.
             properties:
@@ -1112,6 +1121,14 @@ spec:
                 description: |-
                   datastore is the name, inventory path, managed object reference or the managed
                   object ID of the datastore in which the virtual machine is created/located.
+                maxLength: 2048
+                minLength: 1
+                type: string
+              datastoreCluster:
+                description: |-
+                  datastoreCluster is the name, inventory path, managed object reference or the managed
+                  object ID of the datastore cluster (StoragePod) in which the virtual machine is created/located
+                  using Storage DRS.
                 maxLength: 2048
                 minLength: 1
                 type: string
@@ -1751,6 +1768,9 @@ spec:
             - network
             - template
             type: object
+            x-kubernetes-validations:
+            - message: datastore and datastoreCluster cannot both be set
+              rule: '!(has(self.datastore) && has(self.datastoreCluster))'
           status:
             description: status is the observed state of VSphereVM.
             minProperties: 1

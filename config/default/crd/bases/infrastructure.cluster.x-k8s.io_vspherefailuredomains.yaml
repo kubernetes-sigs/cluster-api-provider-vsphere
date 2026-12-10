@@ -85,6 +85,11 @@ spec:
                       Datastore is the name or inventory path of the datastore in which the
                       virtual machine is created/located.
                     type: string
+                  datastoreCluster:
+                    description: |-
+                      DatastoreCluster is the name or inventory path of the datastore cluster (StoragePod)
+                      in which the virtual machine is created/located using Storage DRS.
+                    type: string
                   hosts:
                     description: Hosts has information required for placement of machines
                       on VSphere hosts.
@@ -292,6 +297,9 @@ spec:
                 required:
                 - datacenter
                 type: object
+                x-kubernetes-validations:
+                - message: datastore and datastoreCluster cannot both be set
+                  rule: '!(has(self.datastore) && has(self.datastoreCluster))'
               zone:
                 description: Zone defines the name and type of a zone
                 properties:
@@ -400,6 +408,13 @@ spec:
                     description: |-
                       datastore is the name or inventory path of the datastore in which the
                       virtual machine is created/located.
+                    maxLength: 2048
+                    minLength: 1
+                    type: string
+                  datastoreCluster:
+                    description: |-
+                      datastoreCluster is the name or inventory path of the datastore cluster (StoragePod)
+                      in which the virtual machine is created/located using Storage DRS.
                     maxLength: 2048
                     minLength: 1
                     type: string
@@ -651,6 +666,9 @@ spec:
                 required:
                 - datacenter
                 type: object
+                x-kubernetes-validations:
+                - message: datastore and datastoreCluster cannot both be set
+                  rule: '!(has(self.datastore) && has(self.datastoreCluster))'
               zone:
                 description: zone defines the name and type of a zone
                 properties:

@@ -14,15 +14,27 @@ GO-2026-5013
 GO-2026-6355
 # GO-2026-6354: Only test code is affected
 GO-2026-6354
-# The following golang.org/x/net advisories are fixed in v0.60.0, but that requires go 1.26.0.
-# GO-2026-6617, GO-2026-6612, GO-2026-6611 and GO-2026-6603 affect the HTTP/2 server. CAPI does not use
-# golang.org/x/net/http2 for serving (webhook and metrics servers use net/http from the standard library).
+# The following golang.org/x/net advisories are fixed in v0.60.0 or v0.64.0, but that requires go 1.26.0.
+# GO-2026-6617, GO-2026-6612, GO-2026-6611, GO-2026-6603 and GO-2026-7052 affect the HTTP/2 server (7052: ReverseProxy
+# forwarding many trailers). CAPV does not use golang.org/x/net/http2 for serving (webhook and metrics servers use
+# net/http from the standard library) nor httputil.ReverseProxy.
 # govulncheck only finds traces through the HTTP/2 client (e.g. client-go and clusterctl).
 GO-2026-6617
 GO-2026-6612
 GO-2026-6611
 GO-2026-6603
+GO-2026-7052
 # GO-2026-6610 affects the HTTP/2 client (transport accepting malformed framing headers). This can only be
 # triggered by a malicious server, i.e. the kube-apiserver of a workload cluster or a repository host
 # configured by the user.
 GO-2026-6610
+# GO-2026-7051 is excessive CPU usage in idna.ToASCII. It can only be triggered by a hostname processed by the client,
+# i.e. a vCenter/kube-apiserver/repository URL that is configured by the user, not attacker-controlled input.
+GO-2026-7051
+# The following go.opentelemetry.io/otel advisories are fixed in v1.47.0, but that requires go 1.26.0.
+# GO-2026-6975 affects W3C baggage parsing, which requires an attacker to send baggage headers to a server
+# instrumented with otel propagation. CAPV does not expose such an endpoint; the trace is only an init-time one.
+GO-2026-6975
+# GO-2026-6974 is an AttributeValueLengthLimit bypass in otel/sdk. This is a limit hardening only and it is reached
+# via dev tooling (hack/tools boskos client) and clusterctl in e2e tests, never in the released controller images.
+GO-2026-6974

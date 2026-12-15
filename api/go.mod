@@ -5,8 +5,8 @@ go 1.26.0
 replace sigs.k8s.io/cluster-api/api => sigs.k8s.io/cluster-api/api v1.15.0
 
 require (
-	k8s.io/api v0.37.3
-	k8s.io/apimachinery v0.37.3
+	k8s.io/api v0.37.4
+	k8s.io/apimachinery v0.37.4
 	sigs.k8s.io/cluster-api/api v0.0.0-00010101000000-000000000000
 )
 

@@ -57,12 +57,12 @@ The table below documents support matrix for Cluster API provider vSphere versio
 
 | Minor Release | Status                  | Supported Until (including maintenance mode)                                         |
 |---------------|-------------------------|--------------------------------------------------------------------------------------|
-| v1.16.x       | Standard support period | in maintenance mode when v1.18.0 will be released, EOL when v1.19.0 will be released |
-| v1.15.x       | Standard support period | in maintenance mode when v1.17.0 will be released, EOL when v1.18.0 will be released |
-| v1.14.x       | Maintenance mode        | Maintenance mode since v1.16.0 release date, EOL when v1.17.0 will be released       |
+| v1.18.x       | Standard support period | in maintenance mode when v1.20.0 will be released, EOL when v1.21.0 will be released |
+| v1.17.x       | Standard support period | in maintenance mode when v1.19.0 will be released, EOL when v1.20.0 will be released |
+| v1.16.x       | Maintenance mode | Maintenance mode since v1.18.0 release date, EOL when v1.19.0 will be released |
+| v1.15.x       | EOL | EOL since v1.18.0 release date |
+| v1.14.x       | EOL        | EOL since v1.17.0 release date       |
 | v1.13.x       | EOL                     | EOL since v1.16.0 release date                                                       |
-| v1.12.x       | EOL                     | EOL since v1.15.0 release date                                                       |
-| v1.11.x       | EOL                     | EOL since v1.14.0 release date                                                       |
 
 ## Compatibility with Cluster API
 
@@ -71,11 +71,9 @@ supported:
 
 | CAPV version | CAPI version used in CI |
 |--------------|:-----------------------:|
+| CAPV v1.18   |       CAPI v1.15        |
 | CAPV v1.17   |       CAPI v1.14        |
 | CAPV v1.16   |       CAPI v1.13        |
-| CAPV v1.15   |       CAPI v1.12        |
-| CAPV v1.14   |       CAPI v1.11        |
-| CAPV v1.13   |       CAPI v1.10        |
 
 Other CAPV/CAPI version combinations might work, but it is up to the users to validate those combinations; 
 also please be aware that in case of a CAPI/CAPV combination not listed above, support will be provided at best effort.
@@ -89,11 +87,9 @@ The following table documents the Cluster API contract versions implemented by s
 
 | CAPV version | Implements Cluster API contract version |
 |--------------|:---------------------------------------:|
+| CAPV v1.18   |                 v1beta2                 |
 | CAPV v1.17   |                 v1beta2                 |
 | CAPV v1.16   |                 v1beta2                 |
-| CAPV v1.15   |                 v1beta1                 |
-| CAPV v1.14   |                 v1beta1                 |
-| CAPV v1.13   |                 v1beta1                 |
 
 Contract versions supported by Cluster API are documented in the [versions](https://cluster-api.sigs.k8s.io/reference/versions#cluster-api-release-vs-contract-versions) page in the [Cluster API book](https://cluster-api.sigs.k8s.io).
 
@@ -104,11 +100,9 @@ The table below documents CAPI API version required by supported CAPV versions.
 
 | CAPV version | Requires CAPI API version |
 |--------------|:-------------------------:|
+| CAPV v1.18   |          v1beta2          |
 | CAPV v1.17   |          v1beta2          |
 | CAPV v1.16   |          v1beta2          |
-| CAPV v1.15   |          v1beta2          |
-| CAPV v1.14   |          v1beta2          |
-| CAPV v1.13   |          v1beta1          |
 
 API versions supported by Cluster API are documented in the [versions](https://cluster-api.sigs.k8s.io/reference/versions#cluster-api-release-vs-api-versions) page in the [Cluster API book](https://cluster-api.sigs.k8s.io).
 
@@ -131,6 +125,7 @@ production-like environments, it is highly recommended to build and use your own
 
 | Kubernetes | Ubuntu 18.04 | Ubuntu 20.04 | Ubuntu 22.04 | Ubuntu 24.04 | Photon 3 | Photon 5 | Flatcar Stable |
 |:-----------|:------------:|:------------:|:------------:|:------------:|:--------:|:--------:|:--------------:|
+| [v1.38.0]  |              |              |      x       |      x       |          |          |       x        |
 | [v1.37.0]  |              |              |      x       |      x       |          |          |       x        |
 | [v1.36.0]  |              |              |      x       |      x       |          |          |       x        |
 | [v1.35.0]  |              |              |      x       |      x       |          |    x     |       x        |
@@ -138,8 +133,8 @@ production-like environments, it is highly recommended to build and use your own
 | [v1.33.0]  |              |              |      x       |      x       |          |    x     |       x        |
 | [v1.32.0]  |              |              |      x       |      x       |          |    x     |       x        |
 | [v1.31.0]  |              |              |      x       |      x       |          |    x     |       x        |
-| [v1.30.0]  |              |              |      x       |              |          |    x     |       x        |
 
+[v1.38.0]: https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/releases/tag/templates/v1.38.0
 [v1.37.0]: https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/releases/tag/templates/v1.37.0
 [v1.36.0]: https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/releases/tag/templates/v1.36.0
 [v1.35.0]: https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/releases/tag/templates/v1.35.0
@@ -147,7 +142,6 @@ production-like environments, it is highly recommended to build and use your own
 [v1.33.0]: https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/releases/tag/templates/v1.33.0
 [v1.32.0]: https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/releases/tag/templates/v1.32.0
 [v1.31.0]: https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/releases/tag/templates/v1.31.0
-[v1.30.0]: https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/releases/tag/templates/v1.30.0
 
 A full list of the published machine images for CAPV can be found by [searching for releases](https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/releases?q=templates%2F&expanded=true)
 on the repository having the prefix `templates/` and taking a look at the available assets.

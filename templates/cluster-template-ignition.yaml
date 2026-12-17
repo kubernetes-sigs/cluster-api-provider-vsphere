@@ -280,7 +280,7 @@ spec:
     - mv /etc/kubeadm.yml.tmp /etc/kubeadm.yml
     - mkdir -p /etc/pre-kubeadm-commands
     - for script in $(find /etc/pre-kubeadm-commands/ -name '*.sh' -type f | sort);
-      do echo "Running script $script"; "$script"; done
+      do echo "Running script $script"; /bin/bash "$script"; done
     users:
     - name: core
       sshAuthorizedKeys:
@@ -381,7 +381,7 @@ spec:
       - mv /etc/kubeadm.yml.tmp /etc/kubeadm.yml
       - mkdir -p /etc/pre-kubeadm-commands
       - for script in $(find /etc/pre-kubeadm-commands/ -name '*.sh' -type f | sort);
-        do echo "Running script $script"; "$script"; done
+        do echo "Running script $script"; /bin/bash "$script"; done
       users:
       - name: core
         sshAuthorizedKeys:

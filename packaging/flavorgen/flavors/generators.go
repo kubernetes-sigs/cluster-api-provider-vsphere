@@ -617,7 +617,8 @@ func flatcarPreKubeadmCommands() []string {
 		"mv /etc/kubeadm.yml.tmp /etc/kubeadm.yml",
 		// Ensure the directory exists so the find does not fail if no files got created.
 		"mkdir -p /etc/pre-kubeadm-commands",
-		"for script in $(find /etc/pre-kubeadm-commands/ -name '*.sh' -type f | sort); do echo \"Running script $script\"; \"$script\"; done",
+		// Note: Flatcar mounts /etc with noexec, so the scripts must be run via bash instead of being executed directly.
+		"for script in $(find /etc/pre-kubeadm-commands/ -name '*.sh' -type f | sort); do echo \"Running script $script\"; /bin/bash \"$script\"; done",
 	}
 }
 

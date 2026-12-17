@@ -9,9 +9,7 @@
           # We have to fall back to v1.30.0 for the conformance latest ci test which uses
           # versions without corresponding templates like "v1.30.0-alpha.0.525+09a5049ca78502".
           template: |-
-            {{- if eq .builtin.controlPlane.version "v1.30.0" -}}
-            ubuntu-2204-kube-v1.30.0
-            {{- else  if eq .builtin.controlPlane.version "v1.31.0" -}}
+            {{- if eq .builtin.controlPlane.version "v1.31.0" -}}
             ubuntu-2404-kube-v1.31.0
             {{- else  if eq .builtin.controlPlane.version "v1.32.0" -}}
             ubuntu-2404-kube-v1.32.0
@@ -23,8 +21,10 @@
             ubuntu-2404-kube-v1.35.0
             {{- else  if eq .builtin.controlPlane.version "v1.36.0" -}}
             ubuntu-2404-kube-v1.36.0
-            {{- else -}}
+            {{- else  if eq .builtin.controlPlane.version "v1.37.0" -}}
             ubuntu-2404-kube-v1.37.0
+            {{- else -}}
+            ubuntu-2404-kube-v1.38.0
             {{- end -}}
       selector:
         apiVersion: vmware.infrastructure.cluster.x-k8s.io/v1beta2
@@ -38,9 +38,7 @@
           # We have to fall back to v1.30.0 for the conformance latest ci test which uses
           # versions without corresponding templates like "v1.30.0-alpha.0.525+09a5049ca78502".
           template: |-
-            {{- if eq .builtin.machineDeployment.version "v1.30.0" -}}
-            ubuntu-2204-kube-v1.30.0
-            {{- else  if eq .builtin.machineDeployment.version "v1.31.0" -}}
+            {{- if eq .builtin.machineDeployment.version "v1.31.0" -}}
             ubuntu-2404-kube-v1.31.0
             {{- else  if eq .builtin.machineDeployment.version "v1.32.0" -}}
             ubuntu-2404-kube-v1.32.0
@@ -52,8 +50,10 @@
             ubuntu-2404-kube-v1.35.0
             {{- else  if eq .builtin.machineDeployment.version "v1.36.0" -}}
             ubuntu-2404-kube-v1.36.0
-            {{- else -}}
+            {{- else  if eq .builtin.machineDeployment.version "v1.37.0" -}}
             ubuntu-2404-kube-v1.37.0
+            {{- else -}}
+            ubuntu-2404-kube-v1.38.0
             {{- end -}}
       selector:
         apiVersion: vmware.infrastructure.cluster.x-k8s.io/v1beta2

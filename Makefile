@@ -199,7 +199,7 @@ KIND_BIN := kind
 KIND := $(abspath $(TOOLS_BIN_DIR)/$(KIND_BIN)-$(KIND_VER))
 KIND_PKG := sigs.k8s.io/kind
 
-CAPI_HACK_TOOLS_VER := ae53028508d2cb69a9b68a6941e45d1e078be6ca # Note: this the commit ID of CAPI v1.15.0.
+CAPI_HACK_TOOLS_VER := b56eefae9e83115018d55dcd0e449a9322545f92 # Note: this the commit ID of CAPI v1.15.1.
 
 BOSKOSCTL_BIN := boskosctl
 BOSKOSCTL := $(abspath $(TOOLS_BIN_DIR)/$(BOSKOSCTL_BIN))

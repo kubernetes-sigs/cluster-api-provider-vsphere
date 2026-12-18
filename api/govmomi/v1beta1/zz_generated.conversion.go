@@ -1184,6 +1184,7 @@ func autoConvert_v1beta1_Topology_To_v1beta2_Topology(in *Topology, out *v1beta2
 		out.NetworkConfigurations = nil
 	}
 	out.Datastore = in.Datastore
+	out.DatastoreCluster = in.DatastoreCluster
 	return nil
 }
 
@@ -1206,6 +1207,7 @@ func autoConvert_v1beta2_Topology_To_v1beta1_Topology(in *v1beta2.Topology, out 
 		out.NetworkConfigurations = nil
 	}
 	out.Datastore = in.Datastore
+	out.DatastoreCluster = in.DatastoreCluster
 	return nil
 }
 
@@ -2393,6 +2395,7 @@ func autoConvert_v1beta1_VirtualMachineCloneSpec_To_v1beta2_VirtualMachineCloneS
 	out.Datacenter = in.Datacenter
 	out.Folder = in.Folder
 	out.Datastore = in.Datastore
+	out.DatastoreCluster = in.DatastoreCluster
 	out.StoragePolicyName = in.StoragePolicyName
 	out.ResourcePool = in.ResourcePool
 	if err := Convert_v1beta1_NetworkSpec_To_v1beta2_NetworkSpec(&in.Network, &out.Network, s); err != nil {
@@ -2436,6 +2439,7 @@ func autoConvert_v1beta2_VirtualMachineCloneSpec_To_v1beta1_VirtualMachineCloneS
 	out.Datacenter = in.Datacenter
 	out.Folder = in.Folder
 	out.Datastore = in.Datastore
+	out.DatastoreCluster = in.DatastoreCluster
 	out.StoragePolicyName = in.StoragePolicyName
 	out.ResourcePool = in.ResourcePool
 	if err := Convert_v1beta2_NetworkSpec_To_v1beta1_NetworkSpec(&in.Network, &out.Network, s); err != nil {

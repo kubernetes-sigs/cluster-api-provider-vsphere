@@ -68,6 +68,7 @@ type FailureDomain struct {
 }
 
 // Topology describes a given failure domain using vSphere constructs.
+// +kubebuilder:validation:XValidation:rule="!(has(self.datastore) && has(self.datastoreCluster))",message="datastore and datastoreCluster cannot both be set"
 type Topology struct {
 	// datacenter as the failure domain.
 	// +required
@@ -106,6 +107,13 @@ type Topology struct {
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=2048
 	Datastore string `json:"datastore,omitempty"`
+
+	// datastoreCluster is the name or inventory path of the datastore cluster (StoragePod)
+	// in which the virtual machine is created/located using Storage DRS.
+	// +optional
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=2048
+	DatastoreCluster string `json:"datastoreCluster,omitempty"`
 }
 
 // NetworkConfiguration defines a network configuration that should be used when consuming

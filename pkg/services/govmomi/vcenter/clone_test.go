@@ -401,3 +401,77 @@ func initSimulator(t *testing.T) (*simulator.Model, *session.Session, *simulator
 
 	return model, authSession, server
 }
+
+func TestRecommendDatastoreFromCluster(t *testing.T) {
+	g := gomega.NewWithT(t)
+
+	model, authSession, server := initSimulator(t)
+	t.Cleanup(model.Remove)
+	t.Cleanup(server.Close)
+
+	c := ctx.Background()
+	dc, err := authSession.Finder.DefaultDatacenter(c)
+	g.Expect(err).NotTo(gomega.HaveOccurred())
+	folders, err := dc.Folders(c)
+	g.Expect(err).NotTo(gomega.HaveOccurred())
+
+	pod, err := folders.DatastoreFolder.CreateStoragePod(c, "DSCluster0")
+	g.Expect(err).NotTo(gomega.HaveOccurred())
+
+	ds, err := authSession.Finder.Datastore(c, "LocalDS_0")
+	g.Expect(err).NotTo(gomega.HaveOccurred())
+	task, err := pod.MoveInto(c, []types.ManagedObjectReference{ds.Reference()})
+	g.Expect(err).NotTo(gomega.HaveOccurred())
+	g.Expect(task.Wait(c)).To(gomega.Succeed())
+
+	srm := object.NewStorageResourceManager(authSession.Client.Client)
+	sdrsTask, err := srm.ConfigureStorageDrsForPod(c, pod, types.StorageDrsConfigSpec{
+		PodConfigSpec: &types.StorageDrsPodConfigSpec{
+			Enabled: new(true),
+		},
+	}, true)
+	g.Expect(err).NotTo(gomega.HaveOccurred())
+	g.Expect(sdrsTask.Wait(c)).To(gomega.Succeed())
+
+	vm := model.Map().Any("VirtualMachine").(*simulator.VirtualMachine)
+	tpl := object.NewVirtualMachine(authSession.Client.Client, vm.Reference())
+
+	t.Run("returns recommended datastore from datastore cluster", func(t *testing.T) {
+		g := gomega.NewWithT(t)
+		vmCtx := &capvcontext.VMContext{
+			Session: authSession,
+			VSphereVM: &infrav1.VSphereVM{
+				Spec: infrav1.VSphereVMSpec{
+					VirtualMachineCloneSpec: infrav1.VirtualMachineCloneSpec{
+						DatastoreCluster: "DSCluster0",
+					},
+				},
+			},
+		}
+		vmCtx.VSphereVM.Name = "test-vm"
+
+		ref, err := recommendDatastoreFromCluster(c, vmCtx, tpl, folders.VmFolder, types.VirtualMachineCloneSpec{})
+		g.Expect(err).NotTo(gomega.HaveOccurred())
+		g.Expect(ref).NotTo(gomega.BeNil())
+		g.Expect(*ref).To(gomega.Equal(ds.Reference()))
+	})
+
+	t.Run("returns error when datastore cluster is not found", func(t *testing.T) {
+		g := gomega.NewWithT(t)
+		vmCtx := &capvcontext.VMContext{
+			Session: authSession,
+			VSphereVM: &infrav1.VSphereVM{
+				Spec: infrav1.VSphereVMSpec{
+					VirtualMachineCloneSpec: infrav1.VirtualMachineCloneSpec{
+						DatastoreCluster: "non-existent-ds-cluster",
+					},
+				},
+			},
+		}
+		vmCtx.VSphereVM.Name = "test-vm"
+
+		ref, err := recommendDatastoreFromCluster(c, vmCtx, tpl, folders.VmFolder, types.VirtualMachineCloneSpec{})
+		g.Expect(err).To(gomega.HaveOccurred())
+		g.Expect(ref).To(gomega.BeNil())
+	})
+}

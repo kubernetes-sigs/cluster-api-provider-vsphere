@@ -267,6 +267,13 @@ func Clone(ctx context.Context, vmCtx *capvcontext.VMContext, bootstrapData []by
 		}
 		datastoreRef = new(datastore.Reference())
 		spec.Location.Datastore = datastoreRef
+	} else if vmCtx.VSphereVM.Spec.DatastoreCluster != "" {
+		var err error
+		datastoreRef, err = recommendDatastoreFromCluster(ctx, vmCtx, tpl, folder, spec)
+		if err != nil {
+			return pkgerrors.Wrapf(err, "unable to get recommended datastore from datastore cluster %s for %q", vmCtx.VSphereVM.Spec.DatastoreCluster, vmCtx)
+		}
+		spec.Location.Datastore = datastoreRef
 	}
 
 	var storageProfileID string
@@ -415,6 +422,51 @@ func Clone(ctx context.Context, vmCtx *capvcontext.VMContext, bootstrapData []by
 		log.Error(err, "Failed to patch VSphereVM (best-effort)")
 	}
 	return nil
+}
+
+func recommendDatastoreFromCluster(ctx context.Context, vmCtx *capvcontext.VMContext, tpl *object.VirtualMachine, folder *object.Folder, spec types.VirtualMachineCloneSpec) (*types.ManagedObjectReference, error) {
+	pod, err := vmCtx.Session.Finder.DatastoreCluster(ctx, vmCtx.VSphereVM.Spec.DatastoreCluster)
+	if err != nil {
+		return nil, pkgerrors.Wrapf(err, "unable to find datastore cluster %s", vmCtx.VSphereVM.Spec.DatastoreCluster)
+	}
+
+	srm := object.NewStorageResourceManager(vmCtx.Session.Client.Client)
+	storageSpec := types.StoragePlacementSpec{
+		Type:      string(types.StoragePlacementSpecPlacementTypeClone),
+		Vm:        new(tpl.Reference()),
+		CloneName: vmCtx.VSphereVM.Name,
+		CloneSpec: &spec,
+		Folder:    new(folder.Reference()),
+		PodSelectionSpec: types.StorageDrsPodSelectionSpec{
+			StoragePod: new(pod.Reference()),
+			// InitialVmConfig is redundant with StoragePod on real vCenter for clone placements,
+			// but vcsim only generates recommendations from it, so keep it for testability.
+			InitialVmConfig: []types.VmPodConfigForPlacement{
+				{
+					StoragePod: pod.Reference(),
+				},
+			},
+		},
+	}
+
+	result, err := srm.RecommendDatastores(ctx, storageSpec)
+	if err != nil {
+		return nil, pkgerrors.Wrap(err, "failed to recommend datastores")
+	}
+
+	if result.DrsFault != nil {
+		return nil, fmt.Errorf("storage DRS failed to recommend datastore: %s", result.DrsFault.Reason)
+	}
+
+	for _, rec := range result.Recommendations {
+		for _, action := range rec.Action {
+			if placementAction, ok := action.(*types.StoragePlacementAction); ok {
+				return &placementAction.Destination, nil
+			}
+		}
+	}
+
+	return nil, fmt.Errorf("no datastore recommendations returned for datastore cluster %s", vmCtx.VSphereVM.Spec.DatastoreCluster)
 }
 
 func newVMFlagInfo() *types.VirtualMachineFlagInfo {

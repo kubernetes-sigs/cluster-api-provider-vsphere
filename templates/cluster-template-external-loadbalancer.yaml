@@ -1316,6 +1316,7 @@ data:
             - name: vsphere-config-volume
               configMap:
                 name: cloud-config
+
     ---
     apiVersion: rbac.authorization.k8s.io/v1
     kind: RoleBinding

@@ -8,6 +8,20 @@ Cluster API Provider vSphere (CAPV) supports multiple methods to provide vCenter
 * Credentials via a Secret: Credentials can be provided via a `Secret` that could then be referenced by a `VSphereCluster`. This will create a 1:1 relationship between the VSphereCluster and Secret and the secret cannot be utilized by other clusters.
 * Credentials via a VSphereClusterIdentity: `VSphereClusterIdentity` is a cluster-scoped resource and enables multiple VSphereClusters to share the same set of credentials. The namespaces that are allowed to use the VSphereClusterIdentity can also be configured via a `LabelSelector`.
 
+## Multi-tenant management clusters
+
+> [!WARNING]
+> The CAPV manager bootstrap credentials are used for every `VSphereCluster` that does not set `spec.identityRef`.
+> `spec.server` and `spec.thumbprint` are set by whoever creates the `VSphereCluster`, and CAPV does not restrict them.
+> A user who can create a `VSphereCluster` in a namespace can therefore point it at a vCenter endpoint they control
+> and have the manager send its bootstrap credentials to that endpoint when it logs in.
+
+If users who are not management cluster administrators can create `VSphereCluster` objects, for example in a multi-tenant management cluster:
+
+* Do not provide `VSPHERE_USERNAME` and `VSPHERE_PASSWORD` to the manager.
+* Make sure every `VSphereCluster` sets `spec.identityRef`, for example by enforcing it with an admission policy such as a `ValidatingAdmissionPolicy`.
+* Prefer a `VSphereClusterIdentity` with `allowedNamespaces` restricted to the namespaces of the tenants that must use it. Only grant users access to `VSphereClusterIdentity` objects and to Secrets in the CAPV manager namespace if they are allowed to use the credentials in them.
+
 ## Examples
 
 ### CAPV Manager Credentials

@@ -705,7 +705,7 @@ func (v *VmopMachineService) reconcileVMOperatorVM(ctx context.Context, supervis
 	if supervisorMachineCtx.ConfigureControlPlaneVMReadinessProbe && infrautilv1.IsControlPlaneMachine(supervisorMachineCtx.Machine) && ptr.Deref(supervisorMachineCtx.Cluster.Status.Initialization.ControlPlaneInitialized, false) {
 		vmOperatorVM.Spec.ReadinessProbe = &vmoprvhub.VirtualMachineReadinessProbeSpec{
 			TCPSocket: &vmoprvhub.TCPSocketAction{
-				Port: intstr.FromInt(defaultAPIBindPort),
+				Port: intstr.FromInt32(defaultAPIBindPort),
 			},
 		}
 	}

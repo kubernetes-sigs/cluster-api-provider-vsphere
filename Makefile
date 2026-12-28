@@ -23,8 +23,8 @@ SHELL:=/usr/bin/env bash
 #
 # Go.
 #
-GO_VERSION ?= 1.26.12
-GO_DIRECTIVE_VERSION ?= 1.26.0
+GO_VERSION ?= 1.27.5
+GO_DIRECTIVE_VERSION ?= 1.27.0
 GO_CONTAINER_IMAGE ?= docker.io/library/golang:$(GO_VERSION)
 
 # Ensure correct toolchain is used
@@ -127,7 +127,9 @@ SETUP_ENVTEST_BIN := setup-envtest
 SETUP_ENVTEST := $(abspath $(TOOLS_BIN_DIR)/$(SETUP_ENVTEST_BIN)-$(SETUP_ENVTEST_VER))
 SETUP_ENVTEST_PKG := sigs.k8s.io/controller-runtime/tools/setup-envtest
 
-CONTROLLER_GEN_VER := v0.23.0
+# Note: Unreleased version (no release yet supports k8s.io/apiextensions-api, which controller-runtime now uses).
+# Released versions only know k8s.io/apiextensions-apiserver, so they generate wrong CRDs for apiextensionsv1.JSON fields.
+CONTROLLER_GEN_VER := 91f453fac95d
 CONTROLLER_GEN_BIN := controller-gen
 CONTROLLER_GEN := $(abspath $(TOOLS_BIN_DIR)/$(CONTROLLER_GEN_BIN)-$(CONTROLLER_GEN_VER))
 CONTROLLER_GEN_PKG := sigs.k8s.io/controller-tools/cmd/controller-gen
@@ -199,7 +201,7 @@ KIND_BIN := kind
 KIND := $(abspath $(TOOLS_BIN_DIR)/$(KIND_BIN)-$(KIND_VER))
 KIND_PKG := sigs.k8s.io/kind
 
-CAPI_HACK_TOOLS_VER := b56eefae9e83115018d55dcd0e449a9322545f92 # Note: this the commit ID of CAPI v1.15.1.
+CAPI_HACK_TOOLS_VER := 4313793ae8033b60060d372b8b99fb63f323542e # Note: this the commit ID of CAPI main from 26.12.2026.
 
 BOSKOSCTL_BIN := boskosctl
 BOSKOSCTL := $(abspath $(TOOLS_BIN_DIR)/$(BOSKOSCTL_BIN))

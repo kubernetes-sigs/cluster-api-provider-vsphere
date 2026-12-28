@@ -183,15 +183,15 @@ func CreateClusterContext(cluster *clusterv1.Cluster, vsphereCluster *vmwarev1.V
 
 	// Build the cluster context.
 	return &vmware.ClusterContext{
-			Cluster:        cluster,
-			VSphereCluster: vsphereCluster,
-		}, &capvcontext.ControllerManagerContext{
-			Logger: klog.Background().WithName("controller-manager-logger"),
-			Scheme: scheme,
-			// NOTE: use a client that can handle conversions from API versions that exist in the supervisor
-			// and the internal hub version used in the reconciler.
-			Client: cc,
-		}
+		Cluster:        cluster,
+		VSphereCluster: vsphereCluster,
+	}, &capvcontext.ControllerManagerContext{
+		Logger: klog.Background().WithName("controller-manager-logger"),
+		Scheme: scheme,
+		// NOTE: use a client that can handle conversions from API versions that exist in the supervisor
+		// and the internal hub version used in the reconciler.
+		Client: cc,
+	}
 }
 
 func CreateClusterContextV1Alpha6(cluster *clusterv1.Cluster, vsphereCluster *vmwarev1.VSphereCluster) (*vmware.ClusterContext, *capvcontext.ControllerManagerContext) {
@@ -213,15 +213,15 @@ func CreateClusterContextV1Alpha6(cluster *clusterv1.Cluster, vsphereCluster *vm
 
 	// Build the cluster context.
 	return &vmware.ClusterContext{
-			Cluster:        cluster,
-			VSphereCluster: vsphereCluster,
-		}, &capvcontext.ControllerManagerContext{
-			Logger: klog.Background().WithName("controller-manager-logger"),
-			Scheme: scheme,
-			// NOTE: use a client that can handle conversions from API versions that exist in the supervisor
-			// and the internal hub version used in the reconciler.
-			Client: cc,
-		}
+		Cluster:        cluster,
+		VSphereCluster: vsphereCluster,
+	}, &capvcontext.ControllerManagerContext{
+		Logger: klog.Background().WithName("controller-manager-logger"),
+		Scheme: scheme,
+		// NOTE: use a client that can handle conversions from API versions that exist in the supervisor
+		// and the internal hub version used in the reconciler.
+		Client: cc,
+	}
 }
 
 func CreateMachineContext(clusterContext *vmware.ClusterContext, machine *clusterv1.Machine,

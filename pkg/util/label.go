@@ -21,7 +21,7 @@ import (
 	"net"
 	"strings"
 
-	"k8s.io/apimachinery/pkg/util/validation"
+	"k8s.io/apimachinery/pkg/api/validate/content"
 )
 
 // SanitizeHostInfoLabel ensures that the ESXi host information passed as a parameter confirms to
@@ -48,25 +48,25 @@ func SanitizeHostInfoLabel(info string) string {
 // would not be meaningful outside the host.
 // TODO (srm09): consider removing it in the future.
 func stripZoneInfo(info string) string {
-	idx := strings.LastIndex(info, "%")
-	if idx == -1 {
+	before, _, ok := strings.CutLast(info, "%")
+	if !ok {
 		return info
 	}
-	return info[:idx]
+	return before
 }
 
 func truncateLabelLength(inputURL string) string {
-	if len(inputURL) <= validation.LabelValueMaxLength {
+	if len(inputURL) <= content.LabelValueMaxLength {
 		return inputURL
 	}
 
 	for {
 		pos := strings.LastIndex(inputURL, ".")
 		if pos == -1 {
-			return inputURL[:validation.LabelValueMaxLength]
+			return inputURL[:content.LabelValueMaxLength]
 		}
 		inputURL = inputURL[0:pos]
-		if len(inputURL) <= validation.LabelValueMaxLength {
+		if len(inputURL) <= content.LabelValueMaxLength {
 			break
 		}
 	}

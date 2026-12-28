@@ -262,15 +262,15 @@ spec:
                             properties:
                               apiGroup:
                                 description: |-
-                                  APIGroup is the group for the resource being referenced.
+                                  apiGroup is the group for the resource being referenced.
                                   If APIGroup is not specified, the specified Kind must be in the core API group.
                                   For any other third-party types, APIGroup is required.
                                 type: string
                               kind:
-                                description: Kind is the type of resource being referenced
+                                description: kind is the type of resource being referenced
                                 type: string
                               name:
-                                description: Name is the name of resource being referenced
+                                description: name is the name of resource being referenced
                                 type: string
                             required:
                             - kind
@@ -896,6 +896,7 @@ spec:
                           format: date-time
                           type: string
                         message:
+                          default: ""
                           description: |-
                             message is a human readable message indicating details about the transition.
                             This may be an empty string.
@@ -935,7 +936,6 @@ spec:
                           type: string
                       required:
                       - lastTransitionTime
-                      - message
                       - reason
                       - status
                       - type
@@ -1817,6 +1817,7 @@ spec:
                       format: date-time
                       type: string
                     message:
+                      default: ""
                       description: |-
                         message is a human readable message indicating details about the transition.
                         This may be an empty string.
@@ -1855,7 +1856,6 @@ spec:
                       type: string
                   required:
                   - lastTransitionTime
-                  - message
                   - reason
                   - status
                   - type

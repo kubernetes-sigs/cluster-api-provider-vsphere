@@ -484,7 +484,7 @@ func newSupervisorHeadlessService(port, targetPort int) *corev1.Service {
 			Ports: []corev1.ServicePort{
 				{
 					Port:       int32(port),
-					TargetPort: intstr.FromInt(targetPort),
+					TargetPort: intstr.FromInt32(int32(targetPort)),
 				},
 			},
 		},

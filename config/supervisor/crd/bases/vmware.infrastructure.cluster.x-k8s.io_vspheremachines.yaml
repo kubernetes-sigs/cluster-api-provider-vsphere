@@ -835,11 +835,11 @@ spec:
                   description: NodeAddress contains information for the node's address.
                   properties:
                     address:
-                      description: The node address.
+                      description: address is the node address.
                       type: string
                     type:
-                      description: Node address type, one of Hostname, ExternalIP
-                        or InternalIP.
+                      description: type is the node address type, one of Hostname,
+                        ExternalIP or InternalIP.
                       type: string
                   required:
                   - address
@@ -1237,6 +1237,7 @@ spec:
                           format: date-time
                           type: string
                         message:
+                          default: ""
                           description: |-
                             message is a human readable message indicating details about the transition.
                             This may be an empty string.
@@ -1276,7 +1277,6 @@ spec:
                           type: string
                       required:
                       - lastTransitionTime
-                      - message
                       - reason
                       - status
                       - type
@@ -2216,6 +2216,7 @@ spec:
                       format: date-time
                       type: string
                     message:
+                      default: ""
                       description: |-
                         message is a human readable message indicating details about the transition.
                         This may be an empty string.
@@ -2254,7 +2255,6 @@ spec:
                       type: string
                   required:
                   - lastTransitionTime
-                  - message
                   - reason
                   - status
                   - type

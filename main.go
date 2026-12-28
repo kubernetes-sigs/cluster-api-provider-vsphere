@@ -770,7 +770,7 @@ func concurrency(c int) controller.Options {
 
 func setupClusterCache(ctx context.Context, mgr ctrlmgr.Manager, secretCachingClient client.Client, isSupervisorCRDLoaded bool) (clustercache.ClusterCache, error) {
 	clusterCache, err := clustercache.SetupWithManager(ctx, mgr, clustercache.Options{
-		SecretClient: secretCachingClient,
+		SecretCachingClient: secretCachingClient,
 		Cache: func() clustercache.CacheOptions {
 			if isSupervisorCRDLoaded {
 				return clustercache.CacheOptions{

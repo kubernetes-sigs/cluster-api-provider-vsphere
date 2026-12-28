@@ -82,7 +82,7 @@ func setup() {
 	}
 
 	clusterCache, err := clustercache.SetupWithManager(ctx, testEnv.Manager, clustercache.Options{
-		SecretClient: secretCachingClient,
+		SecretCachingClient: secretCachingClient,
 		Client: clustercache.ClientOptions{
 			UserAgent: remote.DefaultClusterAPIUserAgent("testenv-manager"),
 			Cache: clustercache.ClientCacheOptions{

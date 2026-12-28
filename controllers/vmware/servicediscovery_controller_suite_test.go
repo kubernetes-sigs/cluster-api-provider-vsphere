@@ -211,7 +211,7 @@ func newTestSupervisorLBService() *corev1.Service {
 				{
 					Name:       "kube-apiserver",
 					Port:       6443,
-					TargetPort: intstr.FromInt(6443),
+					TargetPort: intstr.FromInt32(6443),
 				},
 			},
 		},
@@ -229,7 +229,7 @@ func newTestHeadlessSvcEndpoints() []client.Object {
 			Ports: []corev1.ServicePort{
 				{
 					Port:       supervisorHeadlessSvcPort,
-					TargetPort: intstr.FromInt(supervisorAPIServerPort),
+					TargetPort: intstr.FromInt32(supervisorAPIServerPort),
 				},
 			},
 		},

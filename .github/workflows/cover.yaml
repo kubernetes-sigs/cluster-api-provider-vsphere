@@ -28,7 +28,7 @@ jobs:
     - name: Upload coverage to Codecov
       id: codecov
       continue-on-error: true
-      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         file: ./coverage.out
         fail_ci_if_error: true
@@ -36,7 +36,7 @@ jobs:
     # Codecov upload is flaky due to a known issue https://community.codecov.com/t/upload-issues-unable-to-locate-build-via-github-actions-api/3954
     - name: Retry upload coverage to Codecov
       if: steps.codecov.outcome == 'failure'
-      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         file: ./coverage.out
         fail_ci_if_error: true

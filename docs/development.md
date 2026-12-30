@@ -101,6 +101,50 @@ In order to generate a custom `custom-template.yaml`, run `make generate-flavors
 This command will generate all flavors in the `templates` directory.
 To create this custom cluster, use `clusterctl generate cluster --from="<cluster_template_path>" <cluster_name>`  
 
+## Linting
+
+The repository uses [golangci-lint](https://golangci-lint.run/). The configuration is in `.golangci.yml`, and the
+linter version is pinned in `.github/workflows/pr-golangci-lint.yaml`. Run the linters on all Go modules with:
+
+``` shell
+make lint
+```
+
+To let the linters apply fixes where they support it, run:
+
+``` shell
+make lint-fix
+```
+
+The API types in `api/` are also checked with kube-api-linter, using `.golangci-kal.yml`:
+
+``` shell
+make lint-api
+make lint-api-fix
+```
+
+Imports are formatted by `gci` in three groups, separated by a blank line: standard library, third-party packages,
+and packages with the prefix `sigs.k8s.io/cluster-api-provider-vsphere`. Generated files (`zz_generated.*`) and
+`*_conversion.go` files are excluded.
+
+## API conversions
+
+CAPV serves `v1beta1` and `v1beta2` of its govmomi and supervisor APIs (`api/govmomi`, `api/supervisor`).
+`v1beta2` is the hub (storage) version, and `v1beta1` is converted to and from it.
+
+* The generated conversion functions are in `api/*/v1beta1/zz_generated.conversion.go`. Do not edit them by hand.
+  Regenerate them with `make generate-go-conversions`, or run everything with `make generate`.
+* Information that `v1beta1` cannot represent is handled by hand-written code in `internal/webhooks/conversion`
+  (govmomi API) and `internal/webhooks/vmware/conversion` (supervisor API). It uses Cluster API's
+  [`util/conversion`](https://pkg.go.dev/sigs.k8s.io/cluster-api/util/conversion) package:
+  `MarshalDataUnsafeNoCopy` stores the hub object on the `v1beta1` object when converting from hub to `v1beta1`,
+  and `UnmarshalData` restores it when converting from `v1beta1` to hub.
+* After changing API types, run the conversion fuzz tests:
+
+``` shell
+go test ./internal/webhooks/conversion/... ./internal/webhooks/vmware/conversion/... ./pkg/conversion/... -run TestFuzzyConversion
+```
+
 ## Testing e2e
 
 See the [e2e docs](../test/e2e/README.md)

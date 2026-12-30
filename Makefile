@@ -771,14 +771,15 @@ e2e: $(GINKGO) $(KUSTOMIZE) $(KIND) $(GOVC) ## Run e2e tests
 ##@ release:
 
 ## latest git tag for the commit, e.g., v0.3.10
-RELEASE_TAG ?= $(shell git describe --abbrev=0 2>/dev/null)
+RELEASE_TAG ?=
 ## if we are on a pre-release, we have to determine the previous release for the release-notes generator.
 ifneq (,$(findstring -,$(RELEASE_TAG)))
 	# extract the major and minor version from the RELEASE_TAG
 	_RELEASE_TAG_MAJOR ?= $(word 1,$(subst ., ,$(RELEASE_TAG:v%=%)))
 	_RELEASE_TAG_MINOR ?= $(word 2,$(subst ., ,$(RELEASE_TAG:v%=%)))
 	# Find the previous release of the same major + minor version (including pre-releases) or the previous .0 minor release.
-	_PREVIOUS_RELEASE_TAG ?= $(shell git tag -l | grep -E -e '^v[0-9]+\.[0-9]+\.0+$$|^v$(_RELEASE_TAG_MAJOR)\.$(_RELEASE_TAG_MINOR)\.' | sort -V | grep -B1 $(RELEASE_TAG) | head -n 1 2>/dev/null)
+	# Note: RELEASE_TAG does not exist yet when the notes are generated, so add it to the list to find its predecessor.
+	_PREVIOUS_RELEASE_TAG ?= $(shell (git tag -l; echo $(RELEASE_TAG)) | grep -E -e '^v[0-9]+\.[0-9]+\.0+$$|^v$(_RELEASE_TAG_MAJOR)\.$(_RELEASE_TAG_MINOR)\.' | sort -uV | grep -x -B1 -F $(RELEASE_TAG) | head -n 1 2>/dev/null)
 	# Set the argument for release-notes generator to provide the for pre-releases mandatory
 	# `--previous-release-version` flag, but only if the previous release is also a pre-release.
 	# For the first pre-release (e.g. v1.15.0-beta.0 after v1.14.0), the generator must NOT
@@ -792,7 +793,7 @@ endif
 ## set by Prow, ref name of the base branch, e.g., main
 RELEASE_ALIAS_TAG := $(PULL_BASE_REF)
 RELEASE_DIR := out
-RELEASE_NOTES_DIR := _releasenotes
+RELEASE_NOTES_DIR := CHANGELOG
 USER_FORK ?= $(shell git config --get remote.origin.url | cut -d/ -f4) # only works on https://github.com/<username>/cluster-api.git style URLs
 ifeq ($(USER_FORK),)
 USER_FORK := $(shell git config --get remote.origin.url | cut -d: -f2 | cut -d/ -f1) # for git@github.com:<username>/cluster-api.git style URLs
@@ -894,6 +895,7 @@ release-alias-tag: ## Add the release alias tag to the last build tag
 
 .PHONY: generate-release-notes
 generate-release-notes: $(RELEASE_NOTES_DIR) $(RELEASE_NOTES)
+	@if ! echo "$(RELEASE_TAG)" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$$'; then echo "RELEASE_TAG must be set to the new tag, e.g. v1.19.0-beta.0, got '$(RELEASE_TAG)'"; exit 1; fi
 	# Reset the file
 	echo -n > $(RELEASE_NOTES_DIR)/$(RELEASE_TAG).md
 	"$(RELEASE_NOTES)" --release=$(RELEASE_TAG) $(RELEASE_NOTES_PRE_RELEASE_ARG) --repository kubernetes-sigs/cluster-api-provider-vsphere --prefix-area-label=false --deprecation=false --add-kubernetes-version-support=false >> $(RELEASE_NOTES_DIR)/$(RELEASE_TAG).md

@@ -78,17 +78,7 @@ add test coverage for the new release branch we will also drop the tests for old
 The milestone applier should also apply milestones accordingly.
 From this point forward changes which should land in the release have to be cherry-picked into the release branch.
 
-1. Create the release branch locally based on the latest commit on main and push it.
-
-   ```bash
-      # Create the release branch
-      git checkout -b release-1.8
-
-      # Push the release branch
-      # Note: `upstream` must be the remote pointing to `github.com/kubernetes-sigs/cluster-api-provider-vsphere`.
-      git push -u upstream release-1.8
-     ```
-
+1. Create the release branch via the release GitHub action by cutting the first RC release.
 2. Create the milestone for the new release via [GitHub UI](https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/milestones/new).
 3. Update the [milestone applier config](https://github.com/kubernetes/test-infra/blob/151bab62dc023525f592e6d1fdc2a8de5305cd01/config/prow/plugins.yaml#L523) accordingly (e.g. `release-1.8: v1.8`
    and `main: v1.9`)
@@ -107,68 +97,52 @@ From this point forward changes which should land in the release have to be cher
 
 1. Ensure via testgrid that CI is stable before cutting the release
    Note: special attention should be given to image scan results, so we can avoid cutting a release with CVEs or document known CVEs in release notes.
-2. Create and push the release tags to the GitHub repository:
-
-   ```bash
-      # Export the tag of the release to be cut, e.g.:
-      export RELEASE_TAG=v1.8.0-beta.0
-      # Create tags locally
-      git tag -s -a ${RELEASE_TAG} -m ${RELEASE_TAG}
-      # Warning: The test and api tags MUST NOT be an annotated tag.
-      # Warning: only for >= release-1.9
-      git tag test/${RELEASE_TAG}
-      git tag api/${RELEASE_TAG}
-
-      # Push tags
+2. Create a PR with the release notes for the new desired tag and review the PR. Once the PR merges, it will trigger a [GitHub Action](https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/actions/workflows/release.yaml) to create a release branch, push release tags, and create a draft release. This will also trigger a [ProwJob](https://prow.k8s.io/?repo=kubernetes-sigs%2Fcluster-api-provider-vsphere&job=post-cluster-api-provider-vsphere-push-images) to publish images to the staging repository.
+    ```bash
       # Note: `upstream` must be the remote pointing to `github.com/kubernetes-sigs/cluster-api-provider-vsphere`.
-      git push upstream ${RELEASE_TAG}
-      git push upstream test/${RELEASE_TAG}
-      git push upstream api/${RELEASE_TAG}
-   ```
-
-   This will automatically trigger:
-   - a [GitHub Action](https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/actions/workflows/release.yaml) to create a draft release and
-   - a [ProwJob](https://prow.k8s.io/?repo=kubernetes-sigs%2Fcluster-api-provider-vsphere&job=post-cluster-api-provider-vsphere-push-images) to publish images to the staging image repository.
+      git fetch upstream --tags
+      git checkout upstream/main
+      # RELEASE_TAG is the new desired tag. The tag does not exist yet.
+      export RELEASE_TAG=v1.0.1
+      make generate-release-notes
+    ```
 3. Promote images from the staging repository to the production registry (`registry.k8s.io/cluster-api-vsphere`):
-   1. Wait until images for the tag have been built and pushed to the [staging repository](https://console.cloud.google.com/gcr/images/k8s-staging-capi-vsphere/global/cluster-api-vsphere-controller) by
-      the [push images job](https://prow.k8s.io/?repo=kubernetes-sigs%2Fcluster-api-provider-vsphere&job=post-cluster-api-provider-vsphere-push-images).
-   2. If you don't have a GitHub token, create one by going to your GitHub settings in [Personal access tokens](https://github.com/settings/tokens). Make sure you give the token the `repo` scope.
-   3. Create a PR to promote the images to the production registry:
+    1. Wait until images for the tag have been built and pushed to the [staging repository](https://console.cloud.google.com/artifacts/docker/k8s-staging-capi-vsphere/us/gcr.io) by the [post push images job](https://prow.k8s.io/?repo=kubernetes-sigs%2Fcluster-api-provider-vsphere&job=post-cluster-api-provider-vsphere-push-images).
+    2. If you don't have a GitHub token, create one by going to your GitHub settings, in [Personal access tokens](https://github.com/settings/tokens). Make sure you give the token the `repo` scope.
+    3. Create a PR to promote the images to the production registry:
 
-      ```bash
-      # Export the tag of the release to be cut, e.g.:
-      export RELEASE_TAG=v1.8.0-beta.0
-      export GITHUB_TOKEN=<your GH token>
-      make promote-images
-      ```
+       ```bash
+       # Export the tag of the release to be cut, e.g.:
+       export RELEASE_TAG=v1.0.1
+       export GITHUB_TOKEN=<your GH token>
+       make promote-images
+       ```
 
-      **Notes**:
-       - `make promote-images` target tries to figure out your Github user handle in order to find the forked [k8s.io](https://github.com/kubernetes/k8s.io) repository.
-       If you have not forked the repo, please do it before running the Makefile target.
-       - if `make promote-images` fails with an error like `FATAL while checking fork of kubernetes/k8s.io` you may be able to solve it by manually setting the USER_FORK variable
-       i.e.  `export USER_FORK=<personal GitHub handle>`
-       - `kpromo` uses `git@github.com:...` as remote to push the branch for the PR. If you don't have `ssh` set up you can configure
-       git to use `https` instead via `git config --global url."https://github.com/".insteadOf git@github.com:`.
-       - This will automatically create a PR in [k8s.io](https://github.com/kubernetes/k8s.io) and assign the CAPV maintainers.
-4. Merge the PR (/lgtm + /hold cancel) and verify the images are available in the production registry:
-    - Wait for the [promotion prow job](https://prow.k8s.io/?repo=kubernetes%2Fk8s.io&job=post-k8sio-image-promo) to complete successfully. Then verify that the production images are accessible:
+       **Notes**:
+        * `make promote-images` target tries to figure out your Github user handle in order to find the forked [k8s.io](https://github.com/kubernetes/k8s.io) repository.
+          If you have not forked the repo, please do it before running the Makefile target.
+        * if `make promote-images` fails with an error like `FATAL while checking fork of kubernetes/k8s.io` you may be able to solve it by manually setting the USER_FORK variable i.e.  `export USER_FORK=<personal GitHub handle>`
+        * `kpromo` uses `git@github.com:...` as remote to push the branch for the PR. If you don't have `ssh` set up you can configure
+          git to use `https` instead via `git config --global url."https://github.com/".insteadOf git@github.com:`.
+        * This will automatically create a PR in [k8s.io](https://github.com/kubernetes/k8s.io) and assign the CAPV maintainers.
+    4. Merge the PR (/lgtm + /hold cancel) and verify the images are available in the production registry:
+         * Wait for the [promotion prow job](https://prow.k8s.io/?repo=kubernetes%2Fk8s.io&job=post-k8sio-image-promo) to complete successfully. Then test the production images are accessible:
 
-     ```bash
-     docker pull registry.k8s.io/cluster-api-vsphere/cluster-api-vsphere-controller:${RELEASE_TAG}
-     ```
+         ```bash
+         docker pull registry.k8s.io/cluster-api-vsphere/cluster-api-vsphere-controller:${RELEASE_TAG}
+         ```
 
-5. Publish the release.
-   1. Finalize release notes 
-      1. Write highlights section (for important changes only)
-      2. **For minor releases** Modify `Changes since v1.x.y` to `Changes since v1.x`
-         **Note**: The release notes tool includes all merges since the previous release branch was branched of.
-   2. Publish the release and ensure release is flagged as `pre-release` for all `alpha`, `beta` and `rc` releases or `latest` for a new release in the most recent release branch.
-6. **For the rc.0 release** Also [create the release branch](#create-a-release-branch). From now on every PR for the release has to be cherry-picked to the release branch!
-7. **For minor releases** Update supported versions in README.md.
+4. Publish the release in GitHub:
+   1. Reach out to one of the maintainers over the Slack to publish the release in GitHub.
+      * The draft release should be automatically created via the [Create Release GitHub Action](https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/actions/workflows/release.yaml) with release notes previously committed to the repo by the release team. Ensure by reminding the maintainer that release is flagged as `pre-release` for all `beta` and `rc` releases or `latest` for a new release in the most recent release branch.
 
-- Cutting a release as of today requires permissions to:
-  - Create a release tag on the GitHub repository.
-  - Create/update/publish GitHub releases.
+6. **For minor releases** Update supported versions in README.md.
+
+Additional information:
+
+* Cutting a release as of today requires permissions to:
+  * Create a release tag on the GitHub repository.
+  * Create/update/publish GitHub releases.
 
 ## [Continuously] Reduce the amount of flaky tests
 

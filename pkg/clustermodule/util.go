@@ -17,8 +17,6 @@ limitations under the License.
 package clustermodule
 
 import (
-	"sort"
-
 	"github.com/blang/semver"
 	"k8s.io/utils/ptr"
 
@@ -32,20 +30,21 @@ func Compare(oldMods, newMods []infrav1.ClusterModule) bool {
 		return false
 	}
 
-	sort.SliceStable(oldMods, func(i, j int) bool {
-		return oldMods[i].TargetObjectName < oldMods[j].TargetObjectName
-	})
-	sort.SliceStable(newMods, func(i, j int) bool {
-		return newMods[i].TargetObjectName < newMods[j].TargetObjectName
-	})
-
-	for i := range oldMods {
-		if ptr.Deref(oldMods[i].ControlPlane, false) == ptr.Deref(newMods[i].ControlPlane, false) &&
-			oldMods[i].TargetObjectName == newMods[i].TargetObjectName &&
-			oldMods[i].ModuleUUID == newMods[i].ModuleUUID {
-			continue
+	type key struct {
+		controlPlane     bool
+		targetObjectName string
+		moduleUUID       string
+	}
+	counts := make(map[key]int, len(oldMods))
+	for _, mod := range oldMods {
+		counts[key{ptr.Deref(mod.ControlPlane, false), mod.TargetObjectName, mod.ModuleUUID}]++
+	}
+	for _, mod := range newMods {
+		k := key{ptr.Deref(mod.ControlPlane, false), mod.TargetObjectName, mod.ModuleUUID}
+		if counts[k] == 0 {
+			return false
 		}
-		return false
+		counts[k]--
 	}
 	return true
 }

@@ -128,6 +128,30 @@ func Test_VimMachineService_GenerateOverrideFunc(t *testing.T) {
 		g.Expect(vm.Spec.Datacenter).To(Equal("dc-one"))
 	})
 
+	t.Run("overrides datastore with datastoreCluster from failure domain topology and clears datastore", func(t *testing.T) {
+		g := NewWithT(t)
+		fd := failureDomain("dsc")
+		fd.Spec.Topology.Datastore = ""
+		fd.Spec.Topology.DatastoreCluster = "dsc-one"
+		controllerManagerContext := fake.NewControllerManagerContext(deplZone("dsc"), fd)
+		machineCtx := fake.NewMachineContext(ctx, fake.NewClusterContext(ctx, controllerManagerContext), controllerManagerContext)
+		machineCtx.Machine.Spec.FailureDomain = "zone-dsc"
+		vimMachineService := &VimMachineService{controllerManagerContext.Client}
+
+		overrideFunc, ok := vimMachineService.generateOverrideFunc(ctx, machineCtx)
+		g.Expect(ok).To(BeTrue())
+
+		vm := &infrav1.VSphereVM{Spec: infrav1.VSphereVMSpec{
+			VirtualMachineCloneSpec: infrav1.VirtualMachineCloneSpec{
+				Datastore: "ds-from-machine",
+			},
+		}}
+		overrideFunc(vm)
+
+		g.Expect(vm.Spec.DatastoreCluster).To(Equal("dsc-one"))
+		g.Expect(vm.Spec.Datastore).To(BeEmpty())
+	})
+
 	t.Run("fails to generate an override function for non-existent failure domain value", func(t *testing.T) {
 		g := NewWithT(t)
 		controllerManagerContext := fake.NewControllerManagerContext(deplZone("one"), deplZone("two"), failureDomain("one"), failureDomain("two"))

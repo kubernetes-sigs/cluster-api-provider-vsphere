@@ -485,6 +485,11 @@ func (v *VimMachineService) generateOverrideFunc(ctx context.Context, vimMachine
 		}
 		if vsphereFailureDomain.Spec.Topology.Datastore != "" {
 			vm.Spec.Datastore = vsphereFailureDomain.Spec.Topology.Datastore
+			vm.Spec.DatastoreCluster = ""
+		}
+		if vsphereFailureDomain.Spec.Topology.DatastoreCluster != "" {
+			vm.Spec.DatastoreCluster = vsphereFailureDomain.Spec.Topology.DatastoreCluster
+			vm.Spec.Datastore = ""
 		}
 		if len(vsphereFailureDomain.Spec.Topology.Networks) > 0 {
 			vm.Spec.Network.Devices = overrideNetworkDeviceSpecs(vm.Spec.Network.Devices, vsphereFailureDomain.Spec.Topology.Networks, mergeFailureDomainNetworkName)

@@ -119,6 +119,19 @@ func (r vsphereDeploymentZoneReconciler) reconcileTopology(ctx context.Context, 
 		}
 	}
 
+	if datastoreCluster := topology.DatastoreCluster; datastoreCluster != "" {
+		if _, err := deploymentZoneCtx.AuthSession.Finder.DatastoreCluster(ctx, datastoreCluster); err != nil {
+			deprecatedv1beta1conditions.MarkFalse(deploymentZoneCtx.VSphereDeploymentZone, infrav1.VSphereFailureDomainValidatedV1Beta1Condition, infrav1.DatastoreClusterNotFoundV1Beta1Reason, clusterv1.ConditionSeverityError, "datastore cluster %s is misconfigured", datastoreCluster)
+			conditions.Set(deploymentZoneCtx.VSphereDeploymentZone, metav1.Condition{
+				Type:    infrav1.VSphereDeploymentZoneFailureDomainValidatedCondition,
+				Status:  metav1.ConditionFalse,
+				Reason:  infrav1.VSphereDeploymentZoneFailureDomainDatastoreClusterNotFoundReason,
+				Message: fmt.Sprintf("datastore cluster %s is misconfigured", datastoreCluster),
+			})
+			return pkgerrors.Wrapf(err, "unable to find datastore cluster %s", datastoreCluster)
+		}
+	}
+
 	for _, network := range topology.Networks {
 		if _, err := deploymentZoneCtx.AuthSession.Finder.Network(ctx, network); err != nil {
 			deprecatedv1beta1conditions.MarkFalse(deploymentZoneCtx.VSphereDeploymentZone, infrav1.VSphereFailureDomainValidatedV1Beta1Condition, infrav1.NetworkNotFoundV1Beta1Reason, clusterv1.ConditionSeverityError, "network %s is not found", network)

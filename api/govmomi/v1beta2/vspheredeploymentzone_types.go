@@ -101,6 +101,9 @@ const (
 	// VSphereDeploymentZoneFailureDomainDatastoreNotFoundReason surfaces when the failure domain's datastore for a VSphereDeploymentZone is not found.
 	VSphereDeploymentZoneFailureDomainDatastoreNotFoundReason = "DatastoreNotFound"
 
+	// VSphereDeploymentZoneFailureDomainDatastoreClusterNotFoundReason surfaces when the failure domain's datastore cluster for a VSphereDeploymentZone is not found.
+	VSphereDeploymentZoneFailureDomainDatastoreClusterNotFoundReason = "DatastoreClusterNotFound"
+
 	// VSphereDeploymentZoneFailureDomainNetworkNotFoundReason surfaces when the failure domain's network for a VSphereDeploymentZone is not found.
 	VSphereDeploymentZoneFailureDomainNetworkNotFoundReason = "NetworkNotFound"
 

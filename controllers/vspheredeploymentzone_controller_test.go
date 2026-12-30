@@ -35,6 +35,7 @@ import (
 	"sigs.k8s.io/cluster-api-provider-vsphere/internal/test/helpers/vcsim"
 	capvcontext "sigs.k8s.io/cluster-api-provider-vsphere/pkg/context"
 	"sigs.k8s.io/cluster-api-provider-vsphere/pkg/context/fake"
+	"sigs.k8s.io/cluster-api-provider-vsphere/pkg/session"
 )
 
 var _ = Describe("VSphereDeploymentZoneReconciler", func() {
@@ -765,5 +766,44 @@ func TestVSphereDeploymentZoneReconciler_ReconcileDelete(t *testing.T) {
 			g.Expect(controllerManagerContext.Client.Get(ctx, client.ObjectKey{Name: vsphereFailureDomain.Name}, fetchedFailureDomain)).To(Succeed())
 			g.Expect(fetchedFailureDomain.OwnerReferences).To(HaveLen(1))
 		})
+	})
+
+	t.Run("reconcileTopology returns error when datastoreCluster is not found", func(t *testing.T) {
+		g := NewWithT(t)
+		simr, err := vcsim.NewBuilder().Build()
+		g.Expect(err).NotTo(HaveOccurred())
+		defer simr.Destroy()
+
+		authSession, err := session.GetOrCreate(ctx, session.NewParams().
+			WithServer(simr.ServerURL().Host).
+			WithUserInfo(simr.Username(), simr.Password()).
+			WithDatacenter("DC0"))
+		g.Expect(err).NotTo(HaveOccurred())
+
+		vsphereFailureDomain := &infrav1.VSphereFailureDomain{
+			ObjectMeta: metav1.ObjectMeta{Name: "fd-missing-dsc"},
+			Spec: infrav1.VSphereFailureDomainSpec{
+				Topology: infrav1.Topology{
+					Datacenter:       "DC0",
+					DatastoreCluster: "missing-ds-cluster",
+				},
+			},
+		}
+		vsphereDeploymentZone := &infrav1.VSphereDeploymentZone{
+			ObjectMeta: metav1.ObjectMeta{Name: "dz-missing-dsc"},
+		}
+		deploymentZoneCtx := &capvcontext.VSphereDeploymentZoneContext{
+			ControllerManagerContext: fake.NewControllerManagerContext(vsphereDeploymentZone, vsphereFailureDomain),
+			VSphereDeploymentZone:    vsphereDeploymentZone,
+			AuthSession:              authSession,
+		}
+
+		reconciler := vsphereDeploymentZoneReconciler{deploymentZoneCtx.ControllerManagerContext}
+		err = reconciler.reconcileTopology(ctx, deploymentZoneCtx, vsphereFailureDomain)
+		g.Expect(err).To(HaveOccurred())
+		c := conditions.Get(vsphereDeploymentZone, infrav1.VSphereDeploymentZoneFailureDomainValidatedCondition)
+		g.Expect(c).NotTo(BeNil())
+		g.Expect(c.Status).To(Equal(metav1.ConditionFalse))
+		g.Expect(c.Reason).To(Equal(infrav1.VSphereDeploymentZoneFailureDomainDatastoreClusterNotFoundReason))
 	})
 }

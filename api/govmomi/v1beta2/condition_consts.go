@@ -203,6 +203,10 @@ const (
 	// DatastoreNotFoundV1Beta1Reason (Severity=Error) documents that the datastore in the topology for the Failure Domain
 	// associated to the VSphereDeploymentZone is misconfigured.
 	DatastoreNotFoundV1Beta1Reason = "DatastoreNotFound"
+
+	// DatastoreClusterNotFoundV1Beta1Reason (Severity=Error) documents that the datastore cluster in the topology for the Failure Domain
+	// associated to the VSphereDeploymentZone is misconfigured.
+	DatastoreClusterNotFoundV1Beta1Reason = "DatastoreClusterNotFound"
 )
 
 const (

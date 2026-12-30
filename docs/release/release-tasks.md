@@ -99,9 +99,12 @@ From this point forward changes which should land in the release have to be cher
    Note: special attention should be given to image scan results, so we can avoid cutting a release with CVEs or document known CVEs in release notes.
 2. Create a PR with the release notes for the new desired tag and review the PR. Once the PR merges, it will trigger a [GitHub Action](https://github.com/kubernetes-sigs/cluster-api-provider-vsphere/actions/workflows/release.yaml) to create a release branch, push release tags, and create a draft release. This will also trigger a [ProwJob](https://prow.k8s.io/?repo=kubernetes-sigs%2Fcluster-api-provider-vsphere&job=post-cluster-api-provider-vsphere-push-images) to publish images to the staging repository.
     ```bash
-    git checkout main
-    export RELEASE_TAG=v1.0.1
-    make generate-release-notes
+      # Note: `upstream` must be the remote pointing to `github.com/kubernetes-sigs/cluster-api-provider-vsphere`.
+      git fetch upstream --tags
+      git checkout upstream/main
+      # RELEASE_TAG is the new desired tag. The tag does not exist yet.
+      export RELEASE_TAG=v1.0.1
+      make generate-release-notes
     ```
 3. Promote images from the staging repository to the production registry (`registry.k8s.io/cluster-api-vsphere`):
     1. Wait until images for the tag have been built and pushed to the [staging repository](https://console.cloud.google.com/artifacts/docker/k8s-staging-capi-vsphere/us/gcr.io) by the [post push images job](https://prow.k8s.io/?repo=kubernetes-sigs%2Fcluster-api-provider-vsphere&job=post-cluster-api-provider-vsphere-push-images).
